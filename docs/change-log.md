@@ -3,6 +3,215 @@
 This document contains a summary of the new features, changes, fixes and known
 issues in each release of Hafnium.
 
+## [2.16.0](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/refs/tags/v2.15.0..refs/tags/v2.16.0) (2026-11-04)
+
+### Highlights
+
+* FF-A v1.3 Early Adoption:
+    * Added support for extended Notification2 ABIs and per-endpoint
+      notification allocation.
+    * Enhanced FFA_VERSION negotiation with support for query types 1 and 2.
+
+* Memory Management Improvements:
+    * Introduced non-identity memory mapping support across memory management
+      APIs and page tables.
+    * Added support for multi-page RX/TX buffers and larger memory-sharing
+      fragments.
+
+* SMMUv3 Test Improvements:
+    * Introduced an SMMUv3 test engine driver and additional DMA test coverage.
+
+* Security & Reliability Improvements:
+    * Strengthened validation, bounds checking and memory handling across FF-A
+      interfaces and partition manifests.
+
+* Build & CI Improvements:
+    * Upgraded LLVM/Clang to v22 and FVP models to v11.32.
+    * Improved test execution and static analysis workflows.
+
+### Features
+
+* **docker:** update LLVM toolchain to v22 ([ef771ab](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ef771ab4503c54164da0f6a3e77ed2e36becfca4))
+* **ff-a:** allow memory-send fragments larger than one page ([723e1d2](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/723e1d25a421c5873168ea5854fe2ef4b9394905))
+* **ff-a:** gate FFA_VERSION on framework use ([f502049](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/f50204967241dc9ddf91b70473ed3cb9f26290af))
+* **ff-a:** implement FFA_VERSION query type 1 ([2ff5fb0](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/2ff5fb08d27467c2040923727e87e122900b0a37))
+* **ff-a:** implement FFA_VERSION query type 2 ([44e5bea](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/44e5bea05d4c59585a4a0f532989dff84d87c531))
+* **ff-a:** return compatible FFA_VERSION ([096522b](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/096522b66b8f0761570bb8bf4e27103940bb508d))
+* **ff-a:** support dynamic RXTX buffer size ([1210acb](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/1210acbc2426a246a1df75f0632dbb9dd2253e49))
+* **ff-a:** track Hypervisor framework use ([4225785](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/4225785b7d7a72f9c037c51ea715e80676ff116f))
+* **ff-a:** track outstanding partition FF-A invocations ([9621019](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/96210196ade2e6a5da958ba2a323ee643757fd6d))
+* **hftest:** add parsing of DMA properties ([6032845](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/603284524a83ad627d760d3dff6581fa72d19b69))
+* **manifest:** allow RWX access for memory regions ([213edba](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/213edba81b07248eeb195f7101fbdce031cc80c0))
+* **misc:** add support for plat_core module ([a1a6a86](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/a1a6a86c3db13ee844c45098d0b3c13a4c17dfd9))
+* **mm:** add [arch_]vm_commit/prepare/map functions ([ab6286c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ab6286cdfa88f42edab3aa4dc168f510c8d7e748))
+* **mm:** add non-identity variants of mm[_vm]_* functions ([2a108fe](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/2a108fe8d8099ddd2069912a0aad283919bac36c))
+* **mm:** add va_from_ipa helper function ([53707dd](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/53707ddb58343e5c8ae1971795242e5e730a4202))
+* **mm:** change mm_ptable functions to non-identity ([bba8461](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/bba846139100bbd1116e4bf4aee04a8b5c8f425c))
+* **mm:** make `mm_map_level()` support non-identity mapping ([08a5554](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/08a5554afcb54b0d46d610741f2c2cdc2d3dd9a1))
+* **notifications:** add extended bitmap register helpers ([14ef9df](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/14ef9df4376542ecfe4b590dd423f9db37501cba))
+* **notifications:** add extended notification ABI IDs ([02f5bb6](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/02f5bb6f21b2eeb6470cbf726fd8a30348651fd1))
+* **notifications:** advertise v1.3 capabilities via FFA_FEATURES ([8dcc61a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/8dcc61a519c4fd8746ea33058f11c73e37343ed2))
+* **notifications:** enforce per-endpoint notification limits ([b1b0442](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b1b044238b3bb04bc035d2a337bdfc66fc113b74))
+* **notifications:** implement FFA_NOTIFICATION_BIND2 and UNBIND2 ([d5b88af](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d5b88af4e162e69cc8602dfdd9c68f92d291b699))
+* **notifications:** implement FFA_NOTIFICATION_GET2 ([06b5dd4](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/06b5dd465a21394ecd69257a8c0a48b3aa740fe5))
+* **notifications:** implement FFA_NOTIFICATION_SET2 ([cc8a66e](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cc8a66ec394e4445d189877fb945f430ab2c1c15))
+* **notifications:** negotiate VM notification allocation ([1421374](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/1421374b52002814b1a40716d6ebb527c1d64e11))
+* **notifications:** track per-endpoint notification counts ([492b85c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/492b85cb88c418e9d1ffe871b25f46c9b5ae50d4))
+* **prebuilts:** update TF-A BL31 for Notification2 ([c958615](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/c9586155a2191ef722423671e7e99a7ae9f41801))
+* **shrinkwrap:** update SPMC Manifest load address to align with TF-A ([43c5690](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/43c56901da8727d6786a46784f60fef4672016d1))
+* **smmuv3:** add SMMU test engine device driver ([997bd10](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/997bd1029562da9ee385de2a40566cc84b36cfbe))
+* **smmuv3:** convert dma330x4 to SMMUv3 test engine ([df75719](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/df75719f880e85bff6f2d9d4fa86366b6be59904))
+
+
+### Bug Fixes
+
+* **clang:** remove top-level const from parameter declarations ([ab3a90c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ab3a90cebb20839156a835c43e3bae9503e29a77))
+* **clang:** resolve Clang 22 enum comparison errors ([db2dcdc](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/db2dcdc7f9e929db11be30f7ad869d15523b0f43))
+* **dtc:** remove qemuloader dependency on libfdt_config ([925b2d6](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/925b2d6acc8152701c5a4efc9b92eae386a971c3))
+* **ff-a:** avoid arithmetic on null memory region ([1421b43](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/1421b43c7745c47f941e2c376617cb897883ae18))
+* **ff-a:** bound RXTX descriptor offsets to the mailbox buffer ([46f2612](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/46f2612f5573f8c7f034c1f723bdcab9902f1732))
+* **ff-a:** cap partition_info_get enumeration by mailbox size ([90d3320](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/90d3320732c2719d71e1bd64a8c7af8203d6f8e9))
+* **ff-a:** check the mode of every constituent ([d55a5a8](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d55a5a82c593596fab33185f9c483b2cac16042b))
+* **ff-a:** fix NULL deref and lock leak in api_ffa_rx_acquire ([6768605](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/676860543c269b41064d948d9846f2bfc91c533f))
+* **ff-a:** fix parameter order in memory region init declarations ([b6a7076](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b6a7076d73f543769c70cca5c81e68f66a0eaf78))
+* **ff-a:** free memory-send descriptor copy on early failure ([9b23ccd](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/9b23ccde1c9be5b3fb62cc630b4baaf68eefc1c6))
+* **ff-a:** initialize secondary_cpu_entry_args in migrate_with_deadline ([edfede3](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/edfede34760365d303428ecc99ec4e060d621c12))
+* **ff-a:** pack multiple send fragments into partition retrieve response ([73e17ab](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/73e17abd1f8090df3fd8ae14d950ce7160683b7c))
+* **ff-a:** prevent receiver array bounds overflow ([e1ee855](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/e1ee8552a1dcd528ab4427dcca6447f4b95b0600))
+* **ff-a:** reject transaction fragments shorter than the header ([ed232d9](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ed232d97db2b4bcfccc105d89616fb8f179cb2b4))
+* **ff-a:** return negotiated version while framework is in use ([e7cc978](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/e7cc9786f1fddb03221fc43455fc1cc7c318a028))
+* **ff-a:** skip incomplete shares in NS_RES_INFO_GET ([d875465](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d875465d3b4c75a87d5bc4fb87bf93dec89fa80a))
+* **ff-a:** split oversized send fragments across retrieve responses ([afa0617](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/afa0617820f1f8f27e7171e53f45f29e2d34f24f))
+* **ff-a:** stop identity_map loop on any error, not just FFA_DENIED ([8befe0f](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/8befe0f59e1a7d237ee7d1941ea7fc587d4c8a9d))
+* **ff-a:** traverse all fragments in NS_RES_INFO_GET ([3b39cfc](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/3b39cfc0a3b4734b7b81992da5dc05224f197bff))
+* **ff-a:** unlock other-world VM on RXTX unmap remap failure ([266c860](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/266c860d7ca4a317f6ab952548bd19abcc65f40b))
+* **ff-a:** use SMCCC return codes for FFA_VERSION ([6a8b110](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/6a8b11076a64529408a1d4556c9df377973a0869))
+* **ff-a:** wipe per-CPU staging buffer on acquisition ([4fa4fa7](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/4fa4fa734bda308f5890ae291deb1ac86e090dd8))
+* **ff-a:** zero RX tail after FFA_MSG_SEND2 copy ([cded984](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cded984fd46d992ce642210f1c335a1baa3fe034))
+* **ff-a:** zero RX tail after memory retrieve response ([d89f5d4](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d89f5d43bb7436834270eade896603b47b027863))
+* **gicv3:** guard GICR frame scan against missing Last bit and OOB array access ([94e29c7](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/94e29c7a10e72bc695f3e585e42b0b882e1ed48b))
+* **hftest:** race in receive_ipi_preempted_vcpu ([da20870](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/da20870ff5f42bd395d580fd2746631985fe9b1d))
+* **interrupts:** avoid double-unlock on self-targeted SP IRQs ([06f2772](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/06f2772c2425be1370af906a520f712e3f7d87da))
+* **interrupts:** drop invalid interrupt queue ordering assert ([cab8299](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cab82997725a26ad408c262d0ff207f8e63b1a73))
+* **lifecycle:** don't double-unlock current vCPU in msg_wait_prepare ([960549c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/960549c5ee7feb3cdf24283af1c404978ed1f41e))
+* **manifest:** allow RWX memory regions for VMs ([1ef171a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/1ef171a8306419918c30c765ed26fa848c762895))
+* **manifest:** reject enclosing memory region overlaps ([3eabfac](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/3eabfacf0ff9472c1968dae288de711aa200c21b))
+* **manifest:** reject out-of-range interrupt IDs ([a384bf2](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/a384bf2e7b5bee7e313000592315925c60f5b685))
+* **misc:** allow image origin address up to 48 bits ([03394b4](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/03394b45fe0ebf49b7897b3563b4d8bb5c3ee9fe))
+* **misc:** check root lookup result in fdt_patch_mem ([4c5b81c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/4c5b81c6c1194c44e04f751e36a96c2a8181d6f8))
+* **misc:** don't trust HPFAR_EL2 for direct stage-2 permission faults ([3b7c64f](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/3b7c64f1ffc4ff92f041c82dd9bcbb2494d75d7a))
+* **misc:** update stale arch_vm definitions for fake arch ([9a44bce](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/9a44bcea4fbaa8a9c2ccf795a5a4c043bef89145))
+* **mm:** change fake vspace and pspace to the same size ([ea4edd1](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ea4edd1ef1b01c59d9167d7445a1de80a0aeb0c0))
+* **mm:** fix defragmentation with non-identity mapping ([bb847d5](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/bb847d5a58b5dea9e26287e94cb3dbfa16348e0e))
+* **mm:** invalidate correct range for block replacement ([b732577](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b73257795726bd09e368175469018d616b90423b))
+* **mm:** non-identity mapping support for get_range_by_mode ([fae51e1](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/fae51e1f8e911081b16c6b673c458c08e8935ff8))
+* **mm:** prevent overmapping in mm_ptable_map ([d9238ec](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d9238eccae9c5bef52411c6a00a787e9ab9c6c94))
+* **mm:** preserve iterator in range invalidation ([7b7506f](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/7b7506fb6f27fe9261ce9dc6e2ace986b4f4ed04))
+* **notifications:** reject unknown notification receiver ([ca8e7f3](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ca8e7f37e874788719231134caae07c35f5df200))
+* **reference:** replace -mcpu by -march build option ([f3e7e9c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/f3e7e9c036f5a6fcc419a2eb44d0d42629751830))
+* **security:** add workaround for CVE-2025-10263 ([8b82fa1](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/8b82fa1eb31876c1f6b5a1aa5ad4f405b87675f0))
+* **shrinkwrap:** update FVP bti parameters ([0185987](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/01859874f28e4ac405965243e92af57777125057))
+* **static-checks:** address Clang-Tidy 22 findings ([c67b8dc](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/c67b8dc3cabd9834209261052e073496f6cd38b6))
+* **static-checks:** disable unsuitable Clang-Tidy checks ([a94d93b](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/a94d93b9a689d9f84506222916afe9a0e63d4201))
+* **static-checks:** exclude third-party headers from Clang-Tidy ([91590ca](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/91590ca04cd636ee5eac2e2dbc120c1e524c3477))
+* **static-checks:** handle Clang 22 analyzer findings ([1f64354](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/1f6435447a802cdc366b6c20356ad8f7f0251e47))
+
+
+### Code Refactoring
+
+* **ff-a:** derive mailbox size bounds from build parameter ([327b36d](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/327b36dcc3c366cdf7d263268b52b1bd98578044))
+* **mm:** improve grouping of mm[_vm]_* functions ([ad959d9](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/ad959d9047b0dd05f41a36f10e27955ff3df074e))
+* **mm:** make mm[_vm]_* interface types more consistent ([fde9dd9](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/fde9dd9ca9cef33c3fd6de2a7c547e5e5f8925e3))
+* **mm:** remove arch_vm_identity_prepare/commit functions ([d985729](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d985729581a022c049be19d373f46d6dd2c0ea5e))
+* **mm:** remove ipa argument from mm_vm apis ([aef6936](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/aef6936db1c2b8bf48980067d31d9f3154681a4e))
+* **notifications:** add notification bitmap helpers ([22c3c24](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/22c3c2456c6da97197437b0eefa01c94df0e1975))
+* **notifications:** extend notification bitmap representation ([cd31dea](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cd31deac0130e291cd95292d28d23b1a9728e374))
+* **notifications:** split framework notification state ([b23c6c2](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b23c6c2521e9a4ccd5bd05c41a8f8c8a352d6e76))
+
+
+### Tests & Framework
+
+* **ff-a:** add multi-page RXTX_MAP buffer tests ([758c32a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/758c32af78bb03a96f98ee2e246b32095941f5a4))
+* **ff-a:** add set_up_mailbox_pages helper for multi-page mailboxes ([8ae50bc](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/8ae50bcacbfcc7bbcc522172706db83603993a26))
+* **ff-a:** add SP commands for heterogeneous mailbox tests ([fcc1845](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/fcc184524b68718ac40350ad261c999a7c7e5c7a))
+* **ff-a:** clean up FFA_VERSION tests ([d1c1d15](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d1c1d15fd5daee5ed535101526c49a2d818fc22a))
+* **ff-a:** cover non-contiguous NS_RES_INFO_GET fragments ([527f040](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/527f04069e030d379203e8d5c428a9f8a02d8ab3))
+* **ff-a:** enable notifications for EL0 partition ([b0c8352](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b0c8352246e253918d70857982d59c26a022ab17))
+* **ff-a:** exercise heterogeneous mailbox sizes across SPs ([615594a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/615594aa1285baa2d02dde56396f958e08f80e63))
+* **ff-a:** exercise multi-page mailbox data path ([90a4116](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/90a4116d4862300552d4f0e4c71049a5fccf41bf))
+* **ff-a:** ffa_version is locked after FF-A use ([21bfbdc](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/21bfbdc1d3dfb34b8f6849af79a32811944baaf6))
+* **ff-a:** test FFA_VERSION framework use ([37dccab](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/37dccab62646dd872d25987baab878b9b40a67b2))
+* **ff-a:** test FFA_VERSION query type 1 ([6bbf1a0](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/6bbf1a07c22ec0c4a4e18aa61f9fd9eb2e080cc5))
+* **ff-a:** test FFA_VERSION query type 2 ([b53e516](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b53e5165d7b6e1cc4c2272097bd7b0d0a725b881))
+* **ff-a:** test outstanding FF-A calls ([dc7e34a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/dc7e34aad00b2a85c61fdeb56bf68b4237d721a9))
+* **ff-a:** update FFA_MEM_PERM tests ([6708225](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/6708225462cddfcf7313fc5aabdb24b8623afd0b))
+* **ff-a:** verify hypervisor<->SPMC forwarding still caps fragments ([4a75d7f](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/4a75d7fb4ed4e35cd41fcb66e24664dbd93b382c))
+* **ff-a:** verify oversized send fragment splits across FFA_MEM_FRAG_RX ([60ef0c2](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/60ef0c2a8c808c803bab62e2cc13cd942e10a67b))
+* **ff-a:** verify oversized SP-to-SP memory-send fragments succeed ([6b63d04](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/6b63d04bd7a1efe5cfc6f4b0e2acd4c96d10c6a3))
+* **ff-a:** verify RX tail is zeroed after memory retrieve response ([21015f0](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/21015f08385113ca26f44a8622e398a6a4a41859))
+* **ff-a:** verify v1.0 senders still capped at one page per fragment ([784b84b](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/784b84b9bbf408c6d70261cc8acd25cffcf6161f))
+* **interrupts:** cover self-targeted running-vCPU IPI path ([7548862](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/75488623d38bafb52bab98a2ae410cb9b69653a0))
+* **kokoro:** aggregate run-to-completion failures ([82f4afe](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/82f4afe1f771d0f31d41a4eb2f8f45c92401329d))
+* **lifecycle:** add SPMC direct permission-fault test ([cc97a91](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cc97a91db1e613f0eb8667b08ad7ea7c66d7e98e))
+* **mem_share:** cover fragment shorter than descriptor header ([c0a3a2c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/c0a3a2cf50f085a2ae0f3ad11c19812e0eda3fea))
+* **mem_share:** disallow donating shared memory ([56d8440](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/56d844059abd3174e500e9f57652b7f97a8e6cf7))
+* **misc:** add service3_is_secure helper function ([e1b371e](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/e1b371e72c1d6e5f041fa6346296dc024193621c))
+* **mm:** add non-identity across tables test ([eb19552](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/eb19552ea58d5c605b05b35921595b04cc887e86))
+* **mm:** add non-identity defrag tests ([e37b5d5](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/e37b5d56d527809c12e9fa9678f58767548da355))
+* **mm:** add non-identity large page tests ([af9a764](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/af9a76460d4b0ab96ace11fc07de7c1f11791937))
+* **mm:** add simple non-identity mapping test ([986f035](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/986f035663b086175fd68ce188579957ce158392))
+* **mm:** add tests related to overmapping ([b79817b](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b79817bd852f11282f1ef01a408a39204f57d0e1))
+* **mm:** get_range_by_mode non-identity tests ([b136f35](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b136f3592bc124fe8543fdec7b21c4b72b58bb28))
+* **mm:** test that paddr can't overflow in non-identity mappings ([47a6a33](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/47a6a3376b4c5258c3ab933f4ce23f0211e53353))
+* **notifications:** add GET2 masked retrieval unit tests ([6ff9082](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/6ff90827079ec670c623b54f5348b919e096ea6d))
+* **notifications:** add Notification2 ABI call wrappers ([4619146](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/461914677ec42d0b4829505f24fbd943065fddfc))
+* **notifications:** add per-endpoint allocation unit tests ([b4a2e9d](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b4a2e9d15a0d2235d62646a1e097885f2a3a7ed7))
+* **notifications:** add unit tests for extended notification bitmaps ([261f4f8](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/261f4f85483408640a9e55e7a1bbcdc16ed0b7c4))
+* **notifications:** compare full bitmaps in VM unit tests ([dd5599c](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/dd5599cc977aa353d3a56a8426c8c2710b171f07))
+* **notifications:** enable remote SP Notification2 calls ([b8b2882](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b8b2882de4b7df00ed42f09fbaf1d3c76f801e6b))
+* **notifications:** exercise notification2 flows with secure partitions ([542d9b1](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/542d9b15d5a2ab968e0eef6b41ddc2ec5079c5fb))
+* **notifications:** validate advertised notification counts ([52c40d5](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/52c40d5211cb85248ca7381b3a55c7ff242aaa97))
+* **notifications:** validate larger SPMC notification allocation ([1b79460](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/1b79460afb5a60ff0219d329ad8047e47366abc9))
+* **notifications:** validate per-endpoint notification allocation ([30aaf65](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/30aaf6586844e4be2175a722a6a0a87018571b4f))
+* **smmuv3:** add static DMA access test ([5a97ef8](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/5a97ef87268a47d41f35c3ea11032ac19adf036a))
+* **smmuv3:** map SMMU test engine device into Secure Service 3 ([4673352](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/4673352d7006e92e09dc19fd0d1ce88a7c64db17))
+
+
+### Build & CI
+
+* **docker:** rely on HAFNIUM_FVP for FVP path ([f1127ac](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/f1127ace295d87c67cfd7d6710f95f19ad27345d))
+* **docker:** use docker supplied GN and ninja ([4764872](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/476487257592dfa4fdbcab4a42b82be3804c88e6))
+* **ff-a:** introduce plat_rxtx_max_page_count ([95fdfeb](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/95fdfeb1c5e6097a1592c196196a132b5e777caa))
+* **hftest:** rely on HAFNIUM_FVP for FVP path ([3cadcbc](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/3cadcbc57cc8b1f6493f7d850b096421a42d34e6))
+* **kokoro:** run SPMC tests to completion ([b7a213d](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/b7a213dc1009016c5533bab41cb45eb30f0ed0cf))
+* **misc:** apply license script to GN files ([2106481](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/2106481dbe43e0139455d06d777252bc29d1bd34))
+* **mm:** make FF-A memory-sharing limits platform-configurable ([0516f78](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/0516f7834222d90816f42b9f01e8fa87d4ee236b))
+
+
+### Documentation
+
+* **clang:** update recommended clang version to 22 ([9baba82](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/9baba823529f1cb8054c57131c74a004e2d71f91))
+* **ff-a:** update FFA_VERSION docs for v1.3 support ([4857ea5](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/4857ea5f402882f00eaaec64e6e278f9bbfd51af))
+* **fvp:** update documented FVP version to 11.32 ([e7b0211](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/e7b0211a97a95b9fed4c15b77d5b11ef8d7ac24c))
+* **misc:** add Manish Badarkhe as a maintainer ([cbc884b](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cbc884b9dc434c0586c4cb09b71e0d3ee5b410c6))
+* **misc:** move legacy hypervisor docs under deprecated ([cc69467](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/cc6946726bfeaf58b08bc1199a83a59ae597c833))
+* **notifications:** document extended notification support ([307f844](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/307f8443cb5dd1bbefbaf5bd9cb21bb75752aafa))
+* **notifications:** document per-endpoint allocation properties ([129e54a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/129e54ae28bcd180e908aa3c74b272f1d5343807))
+* **notifications:** update FF-A v1.3 threat model ([a8b0b45](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/a8b0b458a20da19b6c4af36114ecfcde3952fa7c))
+* **process:** document LTS candidate trailer ([509aeca](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/509aeca2385cf557ac42a0b1f3810439933726fc))
+* **process:** move coding and commit style into process ([578a371](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/578a3717cd355ae4ee6cc08ee161738a6fb88f09))
+* **security:** add advisory for FFA_NS_RES_INFO_GET handling ([60c6946](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/60c694619a1e9859af406d3cec462ec8a80354c9))
+* **security:** add advisory for receiver bounds overflow ([be79e8f](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/be79e8f0c9553bf2c4d475acb969b95807ae57e0))
+* **security:** add security handling guidance ([73da67a](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/73da67a3ad6f57f977d75b5772a78c35a10d4e0b))
+
+
+### Maintenance & Chores
+
+* **misc:** add Qualcomm to AUTHORS ([5d59a96](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/5d59a96a11bbfc757996d47d44c41a6e55b3894b))
+* **prebuilts:** update el3-spmc binary ([d8e12ad](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/d8e12adcbf4ff879cb78c2bd92454bc6b25a14c8))
+* **reference:** bump submodule to enable 16 KiB RX/TX mailbox ([14e2594](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/14e259489c7b0d221e576378840ee0548a77e8e9))
+* **unit_test:** move unit tests out of src folder ([9935aad](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/9935aadb3b5e776ef3478162402c551f08733809))
+
 ## [2.15.0](https://review.trustedfirmware.org/plugins/gitiles/hafnium/hafnium/+/refs/tags/v2.14.0..refs/tags/v2.15.0) (2026-05-26)
 
 ### Highlights

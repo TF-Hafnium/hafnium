@@ -14,8 +14,8 @@
 
 project = "Hafnium"
 author = "Hafnium contributors"
-version = "2.15.0"
-release = "2.15.0"
+version = "2.16.0"
+release = "2.16.0"
 
 # -- General configuration ---------------------------------------------------
 
